@@ -103,6 +103,10 @@ itself keeps running because other programs were using it. The recorded run is i
 | Wrong key | none | 401 |
 | 4th request from a 3-per-minute team | none | 429 with `Retry-After` |
 
+The 429 row depends on timing: the limit is a sliding minute, so all four requests must arrive
+within 60 s. On a later re-run on a more heavily loaded machine each SmolLM2 reply took 18-35 s,
+the first request had left the window, and the fourth was admitted.
+
 All 5 secondary attempt IDs in the gateway telemetry appear in the secondary server's own log.
 The events are in `results/demo_llm_events.jsonl` and are the sample shipped with the
 [dashboard](https://github.com/pranay-eligeti/llm-cost-latency-dashboard).
