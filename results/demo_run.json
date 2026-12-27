@@ -1,0 +1,403 @@
+{
+  "command": "python demo_real.py",
+  "environment": {
+    "os": "Windows",
+    "python": "3.11.18",
+    "cpu_threads": 16,
+    "note": "single laptop; other inference workloads were running"
+  },
+  "backends": {
+    "ollama-qwen3": "Ollama runtime, qwen3:4b, reached through a forwarder",
+    "hf-smollm2": "Hugging Face transformers on CPU, SmolLM2-360M-Instruct"
+  },
+  "steps": [
+    {
+      "step": "health at start",
+      "at": "2026-12-27T09:51:07.698171+00:00",
+      "providers": {
+        "ollama-qwen3": {
+          "state": "closed",
+          "failures": 0,
+          "probe_failures": 0,
+          "last_probe": "ok",
+          "last_error": null,
+          "model": "qwen3:4b"
+        },
+        "hf-smollm2": {
+          "state": "closed",
+          "failures": 0,
+          "probe_failures": 0,
+          "last_probe": "ok",
+          "last_error": null,
+          "model": "SmolLM2-360M-Instruct"
+        }
+      }
+    },
+    {
+      "step": "success via primary (Ollama qwen3:4b)",
+      "at": "2026-12-27T09:51:17.069020+00:00",
+      "http_status": 200,
+      "client_ms": 9343,
+      "gateway": {
+        "request_id": "f080e7cfbf254b028a41b57b81b8db3e",
+        "attempt_id": "9fe678143019471e9d479a6ce9263def",
+        "provider": "ollama-qwen3",
+        "model": "qwen3:4b",
+        "attempt": 1,
+        "failover": false,
+        "cost_usd": 1.75e-05,
+        "cost_basis": "configured_price"
+      },
+      "usage": {
+        "prompt_tokens": 23,
+        "completion_tokens": 38,
+        "total_tokens": 61
+      },
+      "answer": "A load balancer distributes incoming network traffic across multiple servers to ensure no single server becomes overwhelmed, improving responsiveness, reliability, and scalability of the application.",
+      "finish_reason": "stop",
+      "attempts": [
+        {
+          "provider": "ollama-qwen3",
+          "status": "ok",
+          "error_type": null,
+          "latency_ms": 9343.0,
+          "failover": false
+        }
+      ]
+    },
+    {
+      "step": "outage: killed the primary endpoint process",
+      "at": "2026-12-27T09:51:19.189684+00:00",
+      "killed_pid": 3184,
+      "return_code": 1,
+      "ms_until_port_closed": 2125,
+      "port_8111_accepting": false
+    },
+    {
+      "step": "failover to secondary (transformers SmolLM2)",
+      "at": "2026-12-27T09:51:30.891130+00:00",
+      "http_status": 200,
+      "client_ms": 11688,
+      "gateway": {
+        "request_id": "de467642a807413c98c67c43d7b8021a",
+        "attempt_id": "9823b6c30bbb4c4cbcf3bba178c2ab4c",
+        "provider": "hf-smollm2",
+        "model": "SmolLM2-360M-Instruct",
+        "attempt": 3,
+        "failover": true,
+        "cost_usd": 2.9e-06,
+        "cost_basis": "configured_price"
+      },
+      "usage": {
+        "prompt_tokens": 41,
+        "completion_tokens": 26,
+        "total_tokens": 67
+      },
+      "answer": "A cache is a temporary storage area for frequently accessed data, allowing the system to quickly retrieve data from disk storage when needed.",
+      "finish_reason": "stop",
+      "attempts": [
+        {
+          "provider": "ollama-qwen3",
+          "status": "error",
+          "error_type": "connection_error",
+          "latency_ms": 1016.0,
+          "failover": false
+        },
+        {
+          "provider": "ollama-qwen3",
+          "status": "error",
+          "error_type": "connection_error",
+          "latency_ms": 1015.0,
+          "failover": false
+        },
+        {
+          "provider": "hf-smollm2",
+          "status": "ok",
+          "error_type": null,
+          "latency_ms": 9454.0,
+          "failover": true
+        }
+      ]
+    },
+    {
+      "step": "circuit opened by health probes",
+      "at": "2026-12-27T09:51:34.927369+00:00",
+      "providers": {
+        "ollama-qwen3": {
+          "state": "open",
+          "failures": 2,
+          "probe_failures": 3,
+          "last_probe": "connection_error",
+          "last_error": "probe_connection_error",
+          "model": "qwen3:4b"
+        },
+        "hf-smollm2": {
+          "state": "closed",
+          "failures": 0,
+          "probe_failures": 0,
+          "last_probe": "ok",
+          "last_error": null,
+          "model": "SmolLM2-360M-Instruct"
+        }
+      }
+    },
+    {
+      "step": "open circuit: primary skipped, no wasted attempt",
+      "at": "2026-12-27T09:51:45.913416+00:00",
+      "http_status": 200,
+      "client_ms": 10969,
+      "gateway": {
+        "request_id": "0502d7a3446c4543a144989b37aa1939",
+        "attempt_id": "3e5f3b6b4c5045689b4aa4ada3dc7fa8",
+        "provider": "hf-smollm2",
+        "model": "SmolLM2-360M-Instruct",
+        "attempt": 1,
+        "failover": true,
+        "cost_usd": 3.6000000000000007e-06,
+        "cost_basis": "configured_price"
+      },
+      "usage": {
+        "prompt_tokens": 40,
+        "completion_tokens": 35,
+        "total_tokens": 75
+      },
+      "answer": "A queue is a First-In-First-Out (FIFO) data structure where the first element added to the queue is the first one to be removed.",
+      "finish_reason": "stop",
+      "attempts": [
+        {
+          "provider": "hf-smollm2",
+          "status": "ok",
+          "error_type": null,
+          "latency_ms": 10969.0,
+          "failover": true
+        }
+      ]
+    },
+    {
+      "step": "primary restored",
+      "at": "2026-12-27T09:51:47.460642+00:00",
+      "providers": {
+        "ollama-qwen3": {
+          "state": "half_open",
+          "failures": 2,
+          "probe_failures": 0,
+          "last_probe": "ok",
+          "last_error": "probe_connection_error",
+          "model": "qwen3:4b"
+        },
+        "hf-smollm2": {
+          "state": "closed",
+          "failures": 0,
+          "probe_failures": 0,
+          "last_probe": "ok",
+          "last_error": null,
+          "model": "SmolLM2-360M-Instruct"
+        }
+      }
+    },
+    {
+      "step": "recovery: trial request served by primary again",
+      "at": "2026-12-27T09:51:49.900556+00:00",
+      "http_status": 200,
+      "client_ms": 2422,
+      "gateway": {
+        "request_id": "9da71f03f34a4f92a6012290eb74fed8",
+        "attempt_id": "e1b8470c903143d0845a876be35a24b1",
+        "provider": "ollama-qwen3",
+        "model": "qwen3:4b",
+        "attempt": 1,
+        "failover": false,
+        "cost_usd": 1.3700000000000001e-05,
+        "cost_basis": "configured_price"
+      },
+      "usage": {
+        "prompt_tokens": 21,
+        "completion_tokens": 29,
+        "total_tokens": 50
+      },
+      "answer": "A hash table is a data structure that uses a hash function to map keys to values for efficient data retrieval.",
+      "finish_reason": "stop",
+      "attempts": [
+        {
+          "provider": "ollama-qwen3",
+          "status": "ok",
+          "error_type": null,
+          "latency_ms": 2407.0,
+          "failover": false
+        }
+      ]
+    },
+    {
+      "step": "health after recovery",
+      "at": "2026-12-27T09:51:49.903220+00:00",
+      "providers": {
+        "ollama-qwen3": {
+          "state": "closed",
+          "failures": 0,
+          "probe_failures": 0,
+          "last_probe": "ok",
+          "last_error": null,
+          "model": "qwen3:4b"
+        },
+        "hf-smollm2": {
+          "state": "closed",
+          "failures": 0,
+          "probe_failures": 0,
+          "last_probe": "ok",
+          "last_error": null,
+          "model": "SmolLM2-360M-Instruct"
+        }
+      }
+    },
+    {
+      "step": "authentication: wrong key",
+      "at": "2026-12-27T09:51:49.907228+00:00",
+      "http_status": 401
+    },
+    {
+      "step": "rate limit: intern request 1 of 4 (limit 3 per minute)",
+      "at": "2026-12-27T09:51:55.154064+00:00",
+      "http_status": 200,
+      "client_ms": 5234,
+      "gateway": {
+        "request_id": "7a5ae77361bf4eca8a12ecc636b418ff",
+        "attempt_id": "c9cea79d518840eabc46224b1981966b",
+        "provider": "hf-smollm2",
+        "model": "SmolLM2-360M-Instruct",
+        "attempt": 1,
+        "failover": false,
+        "cost_usd": 1.3e-06,
+        "cost_basis": "configured_price"
+      },
+      "usage": {
+        "prompt_tokens": 33,
+        "completion_tokens": 8,
+        "total_tokens": 41
+      },
+      "answer": "Hello. I'm here to assist you",
+      "finish_reason": "length",
+      "attempts": [
+        {
+          "provider": "hf-smollm2",
+          "status": "ok",
+          "error_type": null,
+          "latency_ms": 5234.0,
+          "failover": false
+        }
+      ]
+    },
+    {
+      "step": "rate limit: intern request 2 of 4 (limit 3 per minute)",
+      "at": "2026-12-27T09:51:58.881419+00:00",
+      "http_status": 200,
+      "client_ms": 3703,
+      "gateway": {
+        "request_id": "289f229836f84a3dbbceeae85480ac58",
+        "attempt_id": "7763207e892948189078ed2f88b3c58c",
+        "provider": "hf-smollm2",
+        "model": "SmolLM2-360M-Instruct",
+        "attempt": 1,
+        "failover": false,
+        "cost_usd": 1.3e-06,
+        "cost_basis": "configured_price"
+      },
+      "usage": {
+        "prompt_tokens": 33,
+        "completion_tokens": 8,
+        "total_tokens": 41
+      },
+      "answer": "Hello. I'm here to assist you",
+      "finish_reason": "length",
+      "attempts": [
+        {
+          "provider": "hf-smollm2",
+          "status": "ok",
+          "error_type": null,
+          "latency_ms": 3688.0,
+          "failover": false
+        }
+      ]
+    },
+    {
+      "step": "rate limit: intern request 3 of 4 (limit 3 per minute)",
+      "at": "2026-12-27T09:52:02.408942+00:00",
+      "http_status": 200,
+      "client_ms": 3515,
+      "gateway": {
+        "request_id": "8fbd79be14ad4caf81d869b949527fef",
+        "attempt_id": "f5c8914939bf4257bbad34101009c69b",
+        "provider": "hf-smollm2",
+        "model": "SmolLM2-360M-Instruct",
+        "attempt": 1,
+        "failover": false,
+        "cost_usd": 1.3e-06,
+        "cost_basis": "configured_price"
+      },
+      "usage": {
+        "prompt_tokens": 33,
+        "completion_tokens": 8,
+        "total_tokens": 41
+      },
+      "answer": "Hello. I'm here to assist you",
+      "finish_reason": "length",
+      "attempts": [
+        {
+          "provider": "hf-smollm2",
+          "status": "ok",
+          "error_type": null,
+          "latency_ms": 3500.0,
+          "failover": false
+        }
+      ]
+    },
+    {
+      "step": "rate limit: intern request 4 of 4 (limit 3 per minute)",
+      "at": "2026-12-27T09:52:02.418311+00:00",
+      "http_status": 429,
+      "client_ms": 0,
+      "error": "team request rate limit exceeded",
+      "retry_after": "48",
+      "attempts": []
+    },
+    {
+      "step": "usage: research",
+      "at": "2026-12-27T09:52:02.421303+00:00",
+      "usage": {
+        "team": "research",
+        "requests_last_minute": 4,
+        "rpm": 60,
+        "tokens_used": 253,
+        "token_budget": 100000,
+        "estimated_cost_usd": 3.77e-05,
+        "cost_budget_usd": 0.05,
+        "budget_window_s": 3600
+      }
+    },
+    {
+      "step": "usage: intern",
+      "at": "2026-12-27T09:52:02.424305+00:00",
+      "usage": {
+        "team": "intern",
+        "requests_last_minute": 3,
+        "rpm": 3,
+        "tokens_used": 123,
+        "token_budget": 2000,
+        "estimated_cost_usd": 3.9e-06,
+        "cost_budget_usd": 0.001,
+        "budget_window_s": 3600
+      }
+    }
+  ],
+  "correlation": {
+    "secondary_attempts_in_telemetry": 5,
+    "found_in_secondary_server_log": 5,
+    "secondary_server_log_lines": [
+      "completion X-Request-ID=de467642a807413c98c67c43d7b8021a X-Attempt-ID=9823b6c30bbb4c4cbcf3bba178c2ab4c input_tokens=41 output_tokens=26 ms=9454",
+      "completion X-Request-ID=0502d7a3446c4543a144989b37aa1939 X-Attempt-ID=3e5f3b6b4c5045689b4aa4ada3dc7fa8 input_tokens=40 output_tokens=35 ms=10969",
+      "completion X-Request-ID=7a5ae77361bf4eca8a12ecc636b418ff X-Attempt-ID=c9cea79d518840eabc46224b1981966b input_tokens=33 output_tokens=8 ms=5234",
+      "completion X-Request-ID=289f229836f84a3dbbceeae85480ac58 X-Attempt-ID=7763207e892948189078ed2f88b3c58c input_tokens=33 output_tokens=8 ms=3688",
+      "completion X-Request-ID=8fbd79be14ad4caf81d869b949527fef X-Attempt-ID=f5c8914939bf4257bbad34101009c69b input_tokens=33 output_tokens=8 ms=3485"
+    ]
+  },
+  "telemetry_rows": 9
+}
