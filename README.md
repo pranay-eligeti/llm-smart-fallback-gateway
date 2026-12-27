@@ -76,7 +76,8 @@ provider was exercised in this repository.
 | 400, 413, 422 | no | no, returns 502 |
 
 After 3 consecutive failures a backend's circuit opens and it is skipped; after a cooldown or a
-passing probe it gets one trial request. Traffic and probe failures are counted separately so a
+passing probe it is tried again, and one more failure reopens it (requests arriving at the same
+time can all reach it before that). Traffic and probe failures are counted separately so a
 healthy `/api/tags` cannot hide failing inference. If every circuit is open the chain is tried
 anyway. An overall deadline bounds the whole request.
 
@@ -151,7 +152,7 @@ so float32 is the default.
 python -m unittest -v
 ```
 
-37 tests. 35 use scripted HTTP fixtures or a fake engine and need no model, network or third-party
+40 tests. 38 use scripted HTTP fixtures or a fake engine and need no model, network or third-party
 package; this is what CI runs. 2 call the real backends and skip when they are unavailable; the
 output of a run with both present is in `results/real_backend_tests.txt`.
 
@@ -164,6 +165,9 @@ output of a run with both present is in `results/real_backend_tests.txt`.
   structured output, which stops the thinking model leaking reasoning text into replies.
 - **Conservative admission.** A request reserves prompt bytes + `max_tokens`, then settles to the
   measured count. It can reject a request that would have fitted.
+- **Cost budget is checked before a request, not after.** A request is admitted while spend plus
+  the estimated cost of requests still in flight is under the budget, so the last one admitted can
+  cross it. A backend that returns no usage is charged that estimate.
 
 ## Limitations
 
@@ -172,6 +176,8 @@ output of a run with both present is in `results/real_backend_tests.txt`.
 - No TLS; bind to localhost or put it behind a reverse proxy. Keys are plain environment variables.
 - Failed or timed-out attempts may still consume compute or be billed upstream; they are logged
   with unknown tokens and cost and are not charged to the team.
+- A backend without configured prices counts against the cost budget only through a cost it
+  reports, which cannot be estimated in advance.
 - Fallback changes the model, so answer quality can change. Quality was not evaluated here.
 - The Ollama adapter counts the few tokens of its JSON wrapper as output tokens.
 - The CI workflow has not yet run on GitHub.

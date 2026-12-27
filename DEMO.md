@@ -20,7 +20,8 @@ python -c "import json; [print(s['step'], '->', [(a['provider'], a['status'], a[
 streamlit run app.py -- --log PATH_TO_GATEWAY/results/demo_llm_events.jsonl
 ```
 
-What to say: the primary endpoint process was killed, the gateway retried once, moved to a
+What to say: the primary endpoint process (a forwarder standing in front of Ollama, so the shared
+Ollama service kept running) was killed, the gateway retried once, moved to a
 different runtime and model, opened the circuit so later requests skipped the dead endpoint,
 and returned to the primary after it came back. Every attempt carries the same request ID and
 its own attempt ID, and the secondary server logs the same IDs.

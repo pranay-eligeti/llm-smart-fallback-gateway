@@ -259,6 +259,31 @@ class LimitTests(Base):
         self.assertEqual(g.chat("t", HELLO)[0], 200)
         self.assertEqual(g.chat("t", HELLO)[1]["error"], "team cost budget exceeded")
 
+    def test_parallel_requests_cannot_overrun_the_cost_budget(self):
+        upstream = self.fixture((200, OK, 0.3))
+        g = self.gateway([upstream.provider("a", input_price=1000.0, output_price=1000.0)],
+                         teams={"t": TeamPolicy(token_budget=10**9, cost_budget_usd=0.02)})
+        codes = []
+        threads = [threading.Thread(target=lambda: codes.append(g.chat("t", HELLO, 10)[0]))
+                   for _ in range(8)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual((codes.count(200), codes.count(429)), (1, 7))
+
+    def test_missing_usage_still_charges_the_cost_budget(self):
+        silent = self.fixture((200, {"choices": OK["choices"]}))
+        g = self.gateway([silent.provider("a", input_price=10.0, output_price=10.0)],
+                         teams={"t": TeamPolicy(cost_budget_usd=0.001)})
+        self.assertEqual(g.chat("t", HELLO)[0], 200)
+        self.assertEqual(g.chat("t", HELLO)[1]["error"], "team cost budget exceeded")
+        self.assertIsNone(self.events()[0]["cost_usd"])  # telemetry stays honest
+
+    def test_zero_rpm_blocks_without_crashing(self):
+        g = self.gateway([self.fixture().provider("a")], rpm=0)
+        self.assertEqual(g.chat("t", HELLO)[0], 429)
+
     def test_measured_tokens_replace_reservation_and_window_resets(self):
         now = [0.0]
         ledger = Ledger(TeamPolicy(token_budget=100, budget_window_s=3600), clock=lambda: now[0])
@@ -327,6 +352,7 @@ class HttpApiTests(Base):
             self.assertEqual(self.request("/v1/chat/completions", body)[0], 400, body)
         self.assertEqual(self.request("/v1/chat/completions", raw=b"{")[0], 400)
         self.assertEqual(self.request("/v1/chat/completions", raw=b"x" * 70_000)[0], 413)
+        self.assertEqual(self.request("/v1/chat/completions", raw=b"[" * 60_000)[0], 400)
         self.assertEqual(self.request("/nope", {})[0], 404)
         self.assertEqual(self.upstream.requests, [])
 

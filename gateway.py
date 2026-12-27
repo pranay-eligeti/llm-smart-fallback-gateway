@@ -41,6 +41,13 @@ def price(provider: Provider, result: dict, inp, out) -> tuple[float | None, str
     return (inp * provider.input_price + out * provider.output_price) / 1e6, "configured_price"
 
 
+def estimate(provider: Provider, prompt_bytes: int, max_tokens: int) -> float:
+    """Upper-end cost of one call at configured prices; 0 for an unpriced provider."""
+    if provider.input_price is None or provider.output_price is None:
+        return 0.0
+    return (prompt_bytes * provider.input_price + max_tokens * provider.output_price) / 1e6
+
+
 class Gateway:
     def __init__(self, providers, log, rpm=30, token_budget=10_000, *, teams=None, routes=None,
                  default_route=None, project="01-llm-gateway", failure_threshold=3,
@@ -115,8 +122,11 @@ class Gateway:
         if chain is None:
             return 404, {"error": "unknown model or route", "request_id": request_id}
         # Conservative admission: byte count + output cap, reconciled with measured usage.
-        reservation = len(json.dumps(messages).encode()) + max_tokens
-        denied, retry_after = self.ledger.admit(team, reservation)
+        prompt_bytes = len(json.dumps(messages).encode())
+        reservation = prompt_bytes + max_tokens
+        # Held while in flight, so parallel requests cannot all pass the cost budget check.
+        hold = max((estimate(p, prompt_bytes, max_tokens) for p in chain), default=0.0)
+        denied, retry_after = self.ledger.admit(team, reservation, hold)
         if denied:
             return 429, {"error": denied, "retry_after_s": retry_after, "request_id": request_id}
         charged, spent = 0, 0.0
@@ -163,7 +173,9 @@ class Gateway:
                             inp = out = None
                         cost, basis = price(provider, result, inp, out)
                         charged = inp + out if measured else reservation
-                        spent = cost
+                        # No usage from a priced backend: the budget is charged the estimate.
+                        spent = (cost if cost is not None
+                                 else estimate(provider, prompt_bytes, max_tokens))
                         event.update(status="ok", error_type=None, input_tokens=inp,
                                      output_tokens=out, cost_usd=cost, cost_basis=basis,
                                      token_basis="measured" if measured else "unavailable")
@@ -182,7 +194,7 @@ class Gateway:
                     time.sleep(min(self.backoff_s * 2 ** retry, max(0.0, deadline - time.monotonic())))
             return 503, {"error": "all upstream providers unavailable", "request_id": request_id}
         finally:
-            self.ledger.settle(team, reservation, charged, spent)
+            self.ledger.settle(team, reservation, charged, spent, hold)
 
 
 def parse_request(body):
@@ -268,8 +280,9 @@ def make_server(gateway, team_keys, host="127.0.0.1", port=8100):
                 return self.reply(413, {"error": "request body too large"})
             try:
                 messages, cap, model, temperature = parse_request(json.loads(raw))
-            except ValueError as exc:
-                message = "invalid JSON" if isinstance(exc, json.JSONDecodeError) else str(exc)
+            except (ValueError, RecursionError) as exc:  # RecursionError: absurdly deep JSON
+                bad_json = isinstance(exc, (json.JSONDecodeError, RecursionError))
+                message = "invalid JSON" if bad_json else str(exc)
                 return self.reply(400, {"error": message})
             request_id = uuid.uuid4().hex
             code, payload = gateway.chat(team, messages, cap, model, temperature, request_id)

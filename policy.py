@@ -29,33 +29,41 @@ class Ledger:
     def _state(self, team):
         now = self.clock()
         policy = self.policy(team)
-        state = self.state.setdefault(team, {"times": [], "tokens": 0, "cost": 0.0, "since": now})
+        state = self.state.setdefault(team, {"times": [], "tokens": 0, "cost": 0.0, "held": 0.0,
+                                             "since": now})
         if policy.budget_window_s and now - state["since"] >= policy.budget_window_s:
             state.update(tokens=0, cost=0.0, since=now)
         state["times"] = [t for t in state["times"] if now - t < 60]
         return state, policy, now
 
-    def admit(self, team, reservation: int) -> tuple[str | None, int | None]:
+    def admit(self, team, reservation: int,
+              cost_hold: float = 0.0) -> tuple[str | None, int | None]:
         """Reserve capacity. Returns (denial reason, retry-after seconds) or (None, None)."""
         with self.lock:
             state, policy, now = self._state(team)
             window_left = (max(1, int(policy.budget_window_s - (now - state["since"])) + 1)
                            if policy.budget_window_s else None)
             if len(state["times"]) >= policy.rpm:
-                return "team request rate limit exceeded", max(1, int(60 - (now - state["times"][0])) + 1)
+                retry = (max(1, int(60 - (now - state["times"][0])) + 1)
+                         if state["times"] else None)  # rpm 0 blocks the team
+                return "team request rate limit exceeded", retry
             if state["tokens"] + reservation > policy.token_budget:
                 return "team token budget exceeded", window_left
-            if policy.cost_budget_usd is not None and state["cost"] >= policy.cost_budget_usd:
+            if (policy.cost_budget_usd is not None
+                    and state["cost"] + state["held"] >= policy.cost_budget_usd):
                 return "team cost budget exceeded", window_left
             state["times"].append(now)
             state["tokens"] += reservation
+            state["held"] += cost_hold
             return None, None
 
-    def settle(self, team, reservation: int, charged_tokens: int, cost_usd: float | None):
+    def settle(self, team, reservation: int, charged_tokens: int, cost_usd: float | None,
+               cost_hold: float = 0.0):
         with self.lock:
             state, _, _ = self._state(team)
             state["tokens"] = max(0, state["tokens"] + charged_tokens - reservation)
             state["cost"] += cost_usd or 0.0
+            state["held"] = max(0.0, state["held"] - cost_hold)
 
     def usage(self, team) -> dict:
         with self.lock:
