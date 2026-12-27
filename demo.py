@@ -24,7 +24,7 @@ def fixture(name):
     return server
 
 
-def run(log="runs/events.jsonl"):
+def run(log="runs/fixture_events.jsonl"):
     a,b = fixture("primary"),fixture("secondary")
     servers = [a,b]
     providers = [Provider("fixture-"+n,f"http://127.0.0.1:{s.server_port}/v1/chat/completions","fixture",input_price=0,output_price=0)

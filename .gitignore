@@ -1,5 +1,6 @@
 __pycache__/
-.venv/
-runs/
-.env
 *.pyc
+.venv/
+.env
+runs/
+models/

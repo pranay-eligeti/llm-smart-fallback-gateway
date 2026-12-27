@@ -1,0 +1,53 @@
+{
+  "listen": {"host": "127.0.0.1", "port": 8100},
+  "log": "runs/llm_events.jsonl",
+  "deadline_s": 180,
+  "health": {"interval_s": 10, "probe_timeout_s": 2, "failure_threshold": 3, "cooldown_s": 30},
+  "providers": [
+    {
+      "name": "ollama-qwen3",
+      "type": "ollama",
+      "url": "http://127.0.0.1:11434/api/chat",
+      "url_env": "OLLAMA_CHAT_URL",
+      "model": "qwen3:4b",
+      "options": {"num_ctx": 4096},
+      "timeout_s": 90,
+      "connect_timeout_s": 1,
+      "max_retries": 1,
+      "input_price_per_mtok": 0.10,
+      "output_price_per_mtok": 0.40,
+      "price_note": "illustrative"
+    },
+    {
+      "name": "hf-smollm2",
+      "type": "openai",
+      "url": "http://127.0.0.1:8102/v1/chat/completions",
+      "model": "SmolLM2-360M-Instruct",
+      "timeout_s": 120,
+      "connect_timeout_s": 1,
+      "max_retries": 1,
+      "input_price_per_mtok": 0.02,
+      "output_price_per_mtok": 0.08,
+      "price_note": "illustrative"
+    },
+    {
+      "name": "remote",
+      "type": "openai",
+      "optional": true,
+      "url_env": "REMOTE_CHAT_URL",
+      "model_env": "REMOTE_MODEL",
+      "key_env": "REMOTE_API_KEY",
+      "timeout_s": 60,
+      "max_retries": 1
+    }
+  ],
+  "routes": {
+    "auto": ["ollama-qwen3", "hf-smollm2", "remote"],
+    "local-small-first": ["hf-smollm2", "ollama-qwen3"]
+  },
+  "default_route": "auto",
+  "teams": {
+    "research": {"key_env": "GATEWAY_KEY_RESEARCH", "rpm": 60, "token_budget": 100000, "cost_budget_usd": 0.05, "budget_window_s": 3600},
+    "intern": {"key_env": "GATEWAY_KEY_INTERN", "rpm": 3, "token_budget": 2000, "cost_budget_usd": 0.001, "budget_window_s": 3600}
+  }
+}
