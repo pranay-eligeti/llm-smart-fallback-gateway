@@ -1,0 +1,190 @@
+{
+  "command": "python benchmark.py",
+  "started": "2026-12-27T10:14:17.690579+00:00",
+  "environment": {
+    "os": "Windows",
+    "python": "3.11.18",
+    "cpu_threads": 16,
+    "hf_torch_threads": 4,
+    "note": "single laptop that was also running other work; inference lock held during the run"
+  },
+  "gateway_overhead_fixture": {
+    "direct_to_fixture": {
+      "n": 200,
+      "mean_ms": 4.95,
+      "p50_ms": 3.12,
+      "p95_ms": 15.41,
+      "max_ms": 32.34
+    },
+    "through_gateway": {
+      "n": 200,
+      "mean_ms": 16.23,
+      "p50_ms": 12.42,
+      "p95_ms": 36.18,
+      "max_ms": 61.9
+    },
+    "added_p50_ms": 9.3
+  },
+  "failover_fixture": {
+    "connect_timeout_s": 1,
+    "retries_on_primary": 1,
+    "request_with_dead_primary_circuit_closed": {
+      "n": 5,
+      "mean_ms": 2224.71,
+      "p50_ms": 2225.85,
+      "p95_ms": 2230.94,
+      "max_ms": 2230.94
+    },
+    "request_with_dead_primary_circuit_open": {
+      "n": 5,
+      "mean_ms": 5.59,
+      "p50_ms": 4.7,
+      "p95_ms": 9.4,
+      "max_ms": 9.4
+    }
+  },
+  "backends": {
+    "ollama-qwen3": {
+      "max_tokens": 48,
+      "warmup_latency_ms": 3669.4,
+      "succeeded": 5,
+      "of": 5,
+      "latency": {
+        "n": 5,
+        "mean_ms": 5609.4,
+        "p50_ms": 6029.3,
+        "p95_ms": 6527.6,
+        "max_ms": 6527.6
+      },
+      "output_tokens_per_s_end_to_end": 7.2,
+      "runs": [
+        {
+          "status": 200,
+          "latency_ms": 3885.6,
+          "usage": {
+            "prompt_tokens": 22,
+            "completion_tokens": 38,
+            "total_tokens": 60
+          },
+          "finish_reason": "stop",
+          "answer": "A load balancer distributes incoming network traffic across multiple servers to ensure no single server becomes overwhelmed, improving responsiveness, reliability, and scalability of the application."
+        },
+        {
+          "status": 200,
+          "latency_ms": 5257.1,
+          "usage": {
+            "prompt_tokens": 19,
+            "completion_tokens": 40,
+            "total_tokens": 59
+          },
+          "finish_reason": "stop",
+          "answer": "A cache is a temporary storage area that stores frequently accessed data to reduce access time and improve system performance by avoiding repeated computations or data retrieval from slower storage media."
+        },
+        {
+          "status": 200,
+          "latency_ms": 6347.4,
+          "usage": {
+            "prompt_tokens": 20,
+            "completion_tokens": 39,
+            "total_tokens": 59
+          },
+          "finish_reason": "stop",
+          "answer": "A message queue is a data structure that stores messages until they are processed by a consumer, enabling asynchronous communication between different parts of a system or between systems."
+        },
+        {
+          "status": 200,
+          "latency_ms": 6029.3,
+          "usage": {
+            "prompt_tokens": 20,
+            "completion_tokens": 37,
+            "total_tokens": 57
+          },
+          "finish_reason": "stop",
+          "answer": "A database index is a data structure that improves the speed of data retrieval operations on a database table by providing a quick lookup mechanism for the data."
+        },
+        {
+          "status": 200,
+          "latency_ms": 6527.6,
+          "usage": {
+            "prompt_tokens": 22,
+            "completion_tokens": 48,
+            "total_tokens": 70
+          },
+          "finish_reason": "length",
+          "answer": "A circuit breaker is a design pattern used in software to prevent cascading failures by temporarily disabling a service or component when it fails repeatedly, allowing the system to recover without further attempts until it stabilizes again."
+        }
+      ]
+    },
+    "hf-smollm2": {
+      "max_tokens": 48,
+      "warmup_latency_ms": 5764.4,
+      "succeeded": 5,
+      "of": 5,
+      "latency": {
+        "n": 5,
+        "mean_ms": 6942.28,
+        "p50_ms": 6485.7,
+        "p95_ms": 10376.8,
+        "max_ms": 10376.8
+      },
+      "output_tokens_per_s_end_to_end": 4.38,
+      "runs": [
+        {
+          "status": 200,
+          "latency_ms": 5394.6,
+          "usage": {
+            "prompt_tokens": 42,
+            "completion_tokens": 17,
+            "total_tokens": 59
+          },
+          "finish_reason": "stop",
+          "answer": "A load balancer distributes incoming requests across multiple servers to improve performance and reliability."
+        },
+        {
+          "status": 200,
+          "latency_ms": 5275.9,
+          "usage": {
+            "prompt_tokens": 39,
+            "completion_tokens": 27,
+            "total_tokens": 66
+          },
+          "finish_reason": "stop",
+          "answer": "A cache is a temporary storage area for data or resources that is designed to be quickly accessible by applications or systems that need it."
+        },
+        {
+          "status": 200,
+          "latency_ms": 10376.8,
+          "usage": {
+            "prompt_tokens": 40,
+            "completion_tokens": 41,
+            "total_tokens": 81
+          },
+          "finish_reason": "stop",
+          "answer": "A message queue is a system where messages are stored and processed in a first-in, first-out (FIFO) manner, allowing for efficient communication and data exchange between processes or threads."
+        },
+        {
+          "status": 200,
+          "latency_ms": 7178.4,
+          "usage": {
+            "prompt_tokens": 40,
+            "completion_tokens": 32,
+            "total_tokens": 72
+          },
+          "finish_reason": "stop",
+          "answer": "A database index is a data structure that allows for faster retrieval and manipulation of data by providing a way to store and retrieve data in a more efficient manner."
+        },
+        {
+          "status": 200,
+          "latency_ms": 6485.7,
+          "usage": {
+            "prompt_tokens": 42,
+            "completion_tokens": 35,
+            "total_tokens": 77
+          },
+          "finish_reason": "stop",
+          "answer": "A circuit breaker in software is a mechanism that automatically shuts down a program or component in response to an error or unexpected situation, preventing damage to the system or data."
+        }
+      ]
+    }
+  }
+}
