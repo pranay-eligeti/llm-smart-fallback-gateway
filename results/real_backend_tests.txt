@@ -1,0 +1,11 @@
+test_real_structured_reply (test_backends.RealOllamaTests.test_real_structured_reply) ... ok
+test_real_generation_reports_measured_tokens (test_backends.RealSecondRuntimeTests.test_real_generation_reports_measured_tokens) ... ok
+test_errors (test_backends.ServerContractTests.test_errors) ... ok
+test_forwarder_is_transparent_and_limited (test_backends.ServerContractTests.test_forwarder_is_transparent_and_limited) ... ok
+test_openai_shape_and_correlation_log (test_backends.ServerContractTests.test_openai_shape_and_correlation_log) ... ok
+test_provider_adapter_and_probe (test_backends.ServerContractTests.test_provider_adapter_and_probe) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 80.585s
+
+OK

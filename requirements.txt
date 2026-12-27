@@ -1,0 +1,8 @@
+# The gateway itself (gateway.py, providers.py, policy.py) needs only the Python 3.11 standard library.
+# These are for the second local inference runtime, local_hf_server.py (CPU torch).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0
+transformers==4.57.6
+tokenizers==0.22.2
+safetensors==0.8.0
+Jinja2==3.1.6

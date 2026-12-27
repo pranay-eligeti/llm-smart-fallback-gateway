@@ -1,0 +1,46 @@
+{
+  "model": "SmolLM2-360M-Instruct",
+  "device": "cpu",
+  "torch_threads": 4,
+  "max_new_tokens": 64,
+  "max_time_s": 80,
+  "conditions": "16-core Windows laptop, about 1.3 GB free RAM, other inference jobs running; single run of two generations per dtype",
+  "rows": [
+    {
+      "dtype": "bfloat16",
+      "load_s": 82.7,
+      "generate_s": 92.75,
+      "input_tokens": 41,
+      "output_tokens": 5,
+      "output_tokens_per_s": 0.05,
+      "finish_reason": "length"
+    },
+    {
+      "dtype": "bfloat16",
+      "load_s": 82.7,
+      "generate_s": 86.97,
+      "input_tokens": 41,
+      "output_tokens": 16,
+      "output_tokens_per_s": 0.18,
+      "finish_reason": "length"
+    },
+    {
+      "dtype": "float32",
+      "load_s": 94.8,
+      "generate_s": 29.5,
+      "input_tokens": 41,
+      "output_tokens": 32,
+      "output_tokens_per_s": 1.08,
+      "finish_reason": "stop"
+    },
+    {
+      "dtype": "float32",
+      "load_s": 94.8,
+      "generate_s": 18.38,
+      "input_tokens": 41,
+      "output_tokens": 32,
+      "output_tokens_per_s": 1.74,
+      "finish_reason": "stop"
+    }
+  ]
+}
